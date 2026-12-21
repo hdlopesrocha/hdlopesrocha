@@ -201,7 +201,7 @@ Edit `config/heatmap.json`:
 fonts, or network requests). It supports:
 
 - logarithmic/linear intensity toggle;
-- 30-day, 90-day, 1-year, and all-available range filters;
+- one year of daily activity rendered responsively to fit the viewport without horizontal scrolling;
 - hover/focus tooltip with exact daily counts and normalized intensity;
 - Auto/Light/Dark themes;
 - a legend and scale note that update with the visualization;

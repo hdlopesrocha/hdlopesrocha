@@ -73,9 +73,8 @@ def render_dashboard(data: ContributionData, config: HeatmapConfig) -> str:
 <style>
 {css_vars}
 :root {{
-  --cell: 12px;
-  --gap: 3px;
-  --step: calc(var(--cell) + var(--gap));
+  --gap: clamp(1px, 0.32vw, 3px);
+  --label-w: 28px;
 }}
 * {{ box-sizing: border-box; }}
 html, body {{ margin: 0; padding: 0; }}
@@ -109,27 +108,37 @@ h2 {{ font-size: 16px; margin: 0 0 10px; color: var(--hm-text); }}
 .segmented button + button {{ border-left: 1px solid var(--hm-empty); }}
 .segmented button:hover {{ background: var(--hm-l0); }}
 .segmented button[aria-pressed="true"] {{ background: var(--hm-text); color: var(--hm-bg); font-weight: 600; }}
-.chart-scroll {{ overflow-x: auto; padding-bottom: 4px; }}
-.chart {{ display: flex; gap: 7px; width: max-content; }}
-.weekdays {{ position: relative; width: 28px; height: calc(7 * var(--cell) + 6 * var(--gap)); margin-top: 18px; flex: none; }}
-.weekday-label {{ position: absolute; right: 0; height: var(--cell); line-height: var(--cell); font-size: 10px; color: var(--hm-muted); }}
-.grid-wrap {{ flex: none; }}
-.months {{ position: relative; height: 16px; }}
-.month-label {{ position: absolute; top: 0; font-size: 10px; color: var(--hm-muted); white-space: nowrap; }}
-.grid {{
+.calendar-wrap {{ width: 100%; max-width: 900px; }}
+#grid {{
   display: grid;
-  grid-template-rows: repeat(7, var(--cell));
-  grid-auto-flow: column;
-  grid-auto-columns: var(--cell);
-  gap: var(--gap);
+  grid-template-columns: var(--label-w) repeat(53, minmax(0, 1fr));
+  grid-template-rows: 18px repeat(7, auto);
+  column-gap: var(--gap);
+  row-gap: var(--gap);
+  width: 100%;
+  align-items: stretch;
+}}
+.weekday-label {{
+  display: flex; align-items: center; justify-content: flex-end;
+  align-self: center; height: 0; min-height: 0; overflow: visible;
+  font-size: 10px; color: var(--hm-muted); white-space: nowrap;
+}}
+.month-label {{
+  font-size: 10px; color: var(--hm-muted); white-space: nowrap;
+  align-self: end; line-height: 1; padding-bottom: 2px;
 }}
 .cell {{
   appearance: none; border: 0; padding: 0; margin: 0;
-  width: var(--cell); height: var(--cell); border-radius: 2px;
+  width: 100%; aspect-ratio: 1; border-radius: 2px;
   background: var(--hm-l0); cursor: pointer; display: block;
 }}
-.cell:hover, .cell:focus-visible {{ outline: 2px solid var(--hm-text); outline-offset: 1px; }}
+.cell:hover, .cell:focus-visible {{ outline: 2px solid var(--hm-text); outline-offset: 1px; z-index: 1; }}
 .cell.placeholder {{ background: transparent; visibility: hidden; cursor: default; pointer-events: none; }}
+@media (max-width: 640px) {{
+  :root {{ --label-w: 20px; }}
+  .weekday-label, .month-label {{ font-size: 8px; }}
+  .cell {{ border-radius: 1px; }}
+}}
 .legend {{ display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 14px; font-size: 12px; color: var(--hm-muted); }}
 .legend-box {{ width: 11px; height: 11px; border-radius: 2px; background: var(--hm-l0); display: inline-block; }}
 .scale-note {{ margin: 8px 0 0; font-size: 12px; color: var(--hm-muted); }}
@@ -169,15 +178,6 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
       </div>
     </div>
     <div class="control-group">
-      <span>Range</span>
-      <div class="segmented" id="range-control" role="group" aria-label="Date range">
-        <button type="button" data-range="30" aria-pressed="false">30 days</button>
-        <button type="button" data-range="90" aria-pressed="false">90 days</button>
-        <button type="button" data-range="365" aria-pressed="true">1 year</button>
-        <button type="button" data-range="all" aria-pressed="false">All available</button>
-      </div>
-    </div>
-    <div class="control-group">
       <span>Theme</span>
       <div class="segmented" id="theme-control" role="group" aria-label="Theme">
         <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
@@ -188,21 +188,15 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
   </section>
 
   <section class="panel" aria-label="Contribution calendar">
-    <div class="chart-scroll">
-      <div class="chart">
-        <div class="weekdays" id="weekdays" aria-hidden="true"></div>
-        <div class="grid-wrap">
-          <div class="months" id="months" aria-hidden="true"></div>
-          <div class="grid" id="grid" role="grid" aria-label="Daily contributions"></div>
-        </div>
-      </div>
+    <div class="calendar-wrap">
+      <div id="grid" role="grid" aria-label="Daily contributions for the last year"></div>
     </div>
     <div class="legend" id="legend" aria-label="Intensity legend"></div>
     <p class="scale-note" id="scale-note"></p>
     <div class="detail" id="day-detail" aria-live="polite">Hover or focus a day to see its exact contribution count.</div>
   </section>
 
-  <section class="stats" id="stats" aria-label="Selected range summary"></section>
+  <section class="stats" id="stats" aria-label="Last year summary"></section>
 
   <section class="panel">
     <h2>Contribution categories</h2>
@@ -225,14 +219,11 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
   var DAYS = DATA.days.slice().sort(function (a, b) {{ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }});
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var WEEKDAY_MARKS = [[1, "Mon"], [3, "Wed"], [5, "Fri"]];
-  var state = {{ scale: "log", range: "365", theme: "auto" }};
+  var state = {{ scale: "log", theme: "auto" }};
 
   var scaleControl = document.getElementById("scale-control");
-  var rangeControl = document.getElementById("range-control");
   var themeControl = document.getElementById("theme-control");
   var gridEl = document.getElementById("grid");
-  var monthsEl = document.getElementById("months");
-  var weekdaysEl = document.getElementById("weekdays");
   var legendEl = document.getElementById("legend");
   var scaleNoteEl = document.getElementById("scale-note");
   var detailEl = document.getElementById("day-detail");
@@ -274,13 +265,6 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
     var intensity = normalized(count, maxCount, state.scale);
     return Math.max(1, Math.min(positive, Math.ceil(intensity * positive)));
   }}
-  function filterDays(range) {{
-    if (!DAYS.length) return [];
-    if (range === "all") return DAYS.slice();
-    var end = parseDate(DAYS[DAYS.length - 1].date);
-    var start = addDays(end, -(Number(range) - 1));
-    return DAYS.filter(function (day) {{ return parseDate(day.date) >= start; }});
-  }}
   function setPressed(container, attribute, value) {{
     var buttons = container.querySelectorAll("button");
     for (var i = 0; i < buttons.length; i += 1) {{
@@ -313,14 +297,6 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
   }}
   function hideTooltip() {{
     tooltipEl.hidden = true;
-  }}
-  function renderWeekdays() {{
-    weekdaysEl.textContent = "";
-    WEEKDAY_MARKS.forEach(function (entry) {{
-      var label = makeEl("span", "weekday-label", entry[1]);
-      label.style.top = "calc(" + entry[0] + " * var(--step))";
-      weekdaysEl.appendChild(label);
-    }});
   }}
   function renderCategories() {{
     categoriesEl.textContent = "";
@@ -362,15 +338,14 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
     }}
     legendEl.appendChild(makeEl("span", "", "More \u00b7 " + (state.scale === "log" ? "logarithmic scale" : "linear scale")));
   }}
-  function renderStats(filtered, maxCount, minWeek, weekCount) {{
+  function renderStats(days, maxCount, weekCount) {{
     statsEl.textContent = "";
-    var total = filtered.reduce(function (sum, day) {{ return sum + day.count; }}, 0);
-    var rangeLabel = state.range === "all" ? "All available" : (state.range === "365" ? "Last year" : "Last " + state.range + " days");
+    var total = days.reduce(function (sum, day) {{ return sum + day.count; }}, 0);
     var entries = [
-      [rangeLabel, String(total), "contributions in range"],
+      ["Last year", String(total), "contributions"],
       ["Peak day", String(maxCount), "contributions"],
-      ["Days shown", String(filtered.length), weekCount + " week" + (weekCount === 1 ? "" : "s")],
-      ["Date range", filtered.length ? formatIsoDate(filtered[0].date) : "-", filtered.length ? "to " + formatIsoDate(filtered[filtered.length - 1].date) : "-"]
+      ["Days shown", String(days.length), weekCount + " week" + (weekCount === 1 ? "" : "s")],
+      ["Date range", days.length ? formatIsoDate(days[0].date) : "-", days.length ? "to " + formatIsoDate(days[days.length - 1].date) : "-"]
     ];
     entries.forEach(function (entry) {{
       var card = makeEl("div", "stat");
@@ -381,27 +356,52 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
     }});
   }}
   function render() {{
-    var filtered = filterDays(state.range);
-    if (!filtered.length) {{
+    var days = DAYS;
+    if (!days.length) {{
       gridEl.textContent = "";
-      monthsEl.textContent = "";
       legendEl.textContent = "";
       statsEl.textContent = "";
       scaleNoteEl.textContent = "No contribution days available.";
       return;
     }}
-    var maxCount = filtered.reduce(function (maximum, day) {{ return Math.max(maximum, day.count); }}, 0);
-    var firstDate = parseDate(filtered[0].date);
-    var lastDate = parseDate(filtered[filtered.length - 1].date);
+    var maxCount = days.reduce(function (maximum, day) {{ return Math.max(maximum, day.count); }}, 0);
+    var firstDate = parseDate(days[0].date);
+    var lastDate = parseDate(days[days.length - 1].date);
     var minWeek = weekStart(firstDate);
     var maxWeek = weekStart(lastDate);
     var weekCount = Math.round((maxWeek.getTime() - minWeek.getTime()) / 604800000) + 1;
 
-    rangeCaptionEl.textContent = formatIsoDate(filtered[0].date) + " \u2013 " + formatIsoDate(filtered[filtered.length - 1].date);
+    rangeCaptionEl.textContent = formatIsoDate(days[0].date) + " \u2013 " + formatIsoDate(days[days.length - 1].date);
 
     gridEl.textContent = "";
+    gridEl.style.gridTemplateColumns = "var(--label-w) repeat(" + weekCount + ", minmax(0, 1fr))";
+
+    WEEKDAY_MARKS.forEach(function (entry) {{
+      var weekday = makeEl("div", "weekday-label", entry[1]);
+      weekday.setAttribute("aria-hidden", "true");
+      weekday.style.gridColumn = "1";
+      weekday.style.gridRow = String(entry[0] + 2);
+      gridEl.appendChild(weekday);
+    }});
+
+    var previousMonthKey = null;
+    var lastLabelColumn = null;
+    for (var monthCol = 0; monthCol < weekCount; monthCol += 1) {{
+      var anchor = monthCol === 0 ? firstDate : addDays(minWeek, monthCol * 7);
+      var key = anchor.getUTCFullYear() * 12 + anchor.getUTCMonth();
+      if (key === previousMonthKey) continue;
+      previousMonthKey = key;
+      if (lastLabelColumn !== null && monthCol - lastLabelColumn < 2) continue;
+      var label = makeEl("div", "month-label", MONTHS[anchor.getUTCMonth()]);
+      label.setAttribute("aria-hidden", "true");
+      label.style.gridColumn = String(monthCol + 2);
+      label.style.gridRow = "1";
+      gridEl.appendChild(label);
+      lastLabelColumn = monthCol;
+    }}
+
     var byKey = new Map();
-    filtered.forEach(function (day) {{
+    days.forEach(function (day) {{
       var date = parseDate(day.date);
       var col = Math.round((weekStart(date).getTime() - minWeek.getTime()) / 604800000);
       byKey.set(col + ":" + date.getUTCDay(), day);
@@ -412,6 +412,8 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
         if (!day) {{
           var slot = makeEl("div", "cell placeholder");
           slot.setAttribute("aria-hidden", "true");
+          slot.style.gridColumn = String(col + 2);
+          slot.style.gridRow = String(row + 2);
           gridEl.appendChild(slot);
           continue;
         }}
@@ -421,6 +423,8 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
         cell.dataset.date = day.date;
         cell.dataset.count = String(day.count);
         cell.dataset.level = String(level);
+        cell.style.gridColumn = String(col + 2);
+        cell.style.gridRow = String(row + 2);
         cell.setAttribute("aria-label", formatIsoDate(day.date) + ": " + plural(day.count));
         (function (currentDay, currentLevel) {{
           cell.addEventListener("pointerenter", function (event) {{
@@ -445,28 +449,12 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
       }}
     }}
 
-    monthsEl.textContent = "";
-    monthsEl.style.width = "calc(" + weekCount + " * var(--step) - var(--gap))";
-    var previousMonthKey = null;
-    var lastLabelColumn = null;
-    for (var monthCol = 0; monthCol < weekCount; monthCol += 1) {{
-      var anchor = monthCol === 0 ? firstDate : addDays(minWeek, monthCol * 7);
-      var key = anchor.getUTCFullYear() * 12 + anchor.getUTCMonth();
-      if (key === previousMonthKey) continue;
-      previousMonthKey = key;
-      if (lastLabelColumn !== null && monthCol - lastLabelColumn < 2) continue;
-      var label = makeEl("span", "month-label", MONTHS[anchor.getUTCMonth()]);
-      label.style.left = "calc(" + monthCol + " * var(--step))";
-      monthsEl.appendChild(label);
-      lastLabelColumn = monthCol;
-    }}
-
     renderLegend();
     scaleNoteEl.textContent = "Scale: " + (state.scale === "log"
       ? "logarithmic I(c) = log(1 + c) / log(1 + c_max)"
       : "linear I(c) = c / c_max") +
       " \u00b7 c_max = " + maxCount + " \u00b7 " + LEVELS + " levels (0 = no contributions).";
-    renderStats(filtered, maxCount, minWeek, weekCount);
+    renderStats(days, maxCount, weekCount);
     detailEl.textContent = "Hover or focus a day to see its exact contribution count.";
     hideTooltip();
   }}
@@ -478,13 +466,6 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
     setPressed(scaleControl, "data-scale", state.scale);
     render();
   }});
-  rangeControl.addEventListener("click", function (event) {{
-    var target = event.target.closest("button[data-range]");
-    if (!target) return;
-    state.range = target.dataset.range;
-    setPressed(rangeControl, "data-range", state.range);
-    render();
-  }});
   themeControl.addEventListener("click", function (event) {{
     var target = event.target.closest("button[data-theme]");
     if (!target) return;
@@ -493,7 +474,6 @@ footer {{ font-size: 12px; color: var(--hm-muted); margin-top: 20px; }}
     setPressed(themeControl, "data-theme", state.theme);
   }});
 
-  renderWeekdays();
   renderCategories();
   render();
 }})();
