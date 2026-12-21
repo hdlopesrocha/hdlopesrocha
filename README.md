@@ -1,12 +1,12 @@
-```console
-hdlopesrocha@github:~$ whoami
+<pre><code>hdlopesrocha@github:~$ whoami
 Henrique Duarte Lopes Rocha — Telecommunications & Informatics Engineer
 
 hdlopesrocha@github:~$ cat focus.txt
 vulkan · sdf · ray-marching · compute · ai agents · vr · procedural audio
 
 hdlopesrocha@github:~$ open https://hdlopesrocha.github.io/
-```
+
+hdlopesrocha@github:~$ <a href="#tip-with-sats">tip 100 sats</a></code></pre>
 
 ## About
 
