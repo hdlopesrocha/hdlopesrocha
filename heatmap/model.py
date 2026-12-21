@@ -210,10 +210,6 @@ def parse_graphql_response(
     collection = user.get("contributionsCollection")
     if not isinstance(collection, dict):
         raise DataValidationError("GraphQL response is missing contributionsCollection")
-    collection_total = _require_int(
-        collection.get("totalContributions"),
-        "contributionsCollection.totalContributions",
-    )
 
     calendar = collection.get("contributionCalendar")
     if not isinstance(calendar, dict):
@@ -252,12 +248,6 @@ def parse_graphql_response(
             "Incomplete contributionCalendar: totalContributions "
             f"({calendar_total}) does not match the sum of daily counts ({day_sum})"
         )
-    if collection_total != calendar_total:
-        raise DataValidationError(
-            "Incomplete contributionsCollection: totalContributions "
-            f"({collection_total}) does not match contributionCalendar "
-            f"totalContributions ({calendar_total})"
-        )
 
     categories: dict[str, int] = {}
     for key, field in CATEGORY_GQL_FIELDS:
@@ -270,7 +260,7 @@ def parse_graphql_response(
     return ContributionData(
         user=login,
         days=sorted_days,
-        total=collection_total,
+        total=calendar_total,
         categories=categories,
     )
 

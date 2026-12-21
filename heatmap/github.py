@@ -30,7 +30,6 @@ query ContributionHeatmap($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     login
     contributionsCollection(from: $from, to: $to) {
-      totalContributions
       totalCommitContributions
       totalIssueContributions
       totalPullRequestContributions

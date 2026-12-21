@@ -69,7 +69,6 @@ def make_graphql_payload(
         default_categories.update(categories)
 
     collection = {
-        "totalContributions": total,
         **default_categories,
         "contributionCalendar": {
             "totalContributions": total,

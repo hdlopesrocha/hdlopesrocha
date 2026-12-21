@@ -76,8 +76,9 @@ class ModelTests(unittest.TestCase):
         p = mutate(valid); p["data"] = None; cases.append(("missing data", p))
         p = mutate(valid); p["data"]["user"] = None; cases.append(("missing user", p))
         p = mutate(valid); p["data"]["user"]["login"] = ""; cases.append(("empty login", p))
-        p = mutate(valid); collection(p)["totalContributions"] = -1; cases.append(("negative total", p))
-        p = mutate(valid); collection(p)["totalContributions"] = "4"; cases.append(("string total", p))
+        p = mutate(valid); collection(p)["contributionCalendar"]["totalContributions"] = -1; cases.append(("negative total", p))
+        p = mutate(valid); collection(p)["contributionCalendar"]["totalContributions"] = "4"; cases.append(("string total", p))
+        p = mutate(valid); del collection(p)["contributionCalendar"]["totalContributions"]; cases.append(("missing calendar total", p))
         p = mutate(valid); del collection(p)["contributionCalendar"]; cases.append(("missing calendar", p))
         p = mutate(valid); collection(p)["contributionCalendar"] = None; cases.append(("null calendar", p))
         p = mutate(valid); collection(p)["contributionCalendar"]["weeks"] = []; cases.append(("empty weeks", p))
@@ -102,9 +103,6 @@ class ModelTests(unittest.TestCase):
         p = mutate(valid)
         collection(p)["contributionCalendar"]["totalContributions"] += 1
         cases.append(("calendar total mismatch", p))
-        p = mutate(valid)
-        collection(p)["totalContributions"] += 1
-        cases.append(("collection total mismatch", p))
         p = mutate(valid)
         days = collection(p)["contributionCalendar"]["weeks"][0]["contributionDays"]
         days.append(copy.deepcopy(days[0]))
