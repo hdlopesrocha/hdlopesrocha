@@ -1,0 +1,32 @@
+{
+  "levels": 5,
+  "cell_size": 11,
+  "cell_gap": 3,
+  "corner_radius": 2,
+  "themes": {
+    "light": {
+      "background": "#ffffff",
+      "text": "#57606a",
+      "muted": "#8c959f",
+      "empty": "#ebedf0",
+      "ramp": [
+        "#9be9a8",
+        "#40c463",
+        "#30a14e",
+        "#216e39"
+      ]
+    },
+    "dark": {
+      "background": "#0d1117",
+      "text": "#8b949e",
+      "muted": "#6e7681",
+      "empty": "#21262d",
+      "ramp": [
+        "#0e4429",
+        "#006d32",
+        "#26a641",
+        "#39d353"
+      ]
+    }
+  }
+}

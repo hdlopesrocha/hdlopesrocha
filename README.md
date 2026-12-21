@@ -25,3 +25,9 @@ I like low-level rendering as much as I like shipping a clean web UI, and I tend
 | **VR & interaction** | WebXR, immersive music visualizers, gaze and gyro input, stereo rendering |
 | **Web & creative code** | Vue 3, TypeScript, Three.js, WebGL2, Web Audio, Canvas, WebRTC, Nostr, Lightning |
 | **Hardware** | ESP32, LoRa, relay control, calendars, sensor and data pipelines |
+
+## Contribution Activity
+
+![Logarithmic GitHub contribution heatmap](https://raw.githubusercontent.com/hdlopesrocha/hdlopesrocha/output/heatmap.svg)
+
+*Logarithmic intensity scale · regenerated automatically on every push · [interactive dashboard](https://hdlopesrocha.github.io/hdlopesrocha/) · [implementation prompt](docs/IMPLEMENTATION_PROMPT.md)*

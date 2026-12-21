@@ -1,0 +1,49 @@
+name: Update contribution heatmap
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  # Optional fallback for contributions made outside this repository on days
+  # with no push here. Normal updates are triggered by pushes and manual runs.
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: write
+
+# Serialize runs so an older run can never publish after a newer one.
+concurrency:
+  group: contribution-heatmap
+  cancel-in-progress: false
+
+jobs:
+  update-heatmap:
+    name: Regenerate and publish heatmap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Fetch contributions and generate heatmap
+        env:
+          CONTRIBUTIONS_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN || github.token }}
+          HEATMAP_USER: ${{ github.repository_owner }}
+        run: |
+          python -m heatmap update \
+            --user "$HEATMAP_USER" \
+            --config config/heatmap.json \
+            --out-dir dist
+
+      - name: Publish generated files to output branch
+        run: bash scripts/publish_output.sh dist output
