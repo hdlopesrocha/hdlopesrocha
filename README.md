@@ -1,3 +1,5 @@
+[![Donate](https://img.shields.io/badge/Donate-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)](#tip)
+
 ```console
 hdlopesrocha@github:~$ whoami
 Henrique Duarte Lopes Rocha — Telecommunications & Informatics Engineer
@@ -7,8 +9,6 @@ vulkan · sdf · ray-marching · compute · ai agents · vr · procedural audio
 
 hdlopesrocha@github:~$ open https://hdlopesrocha.github.io/
 ```
-
-[![Bitcoin accepted](https://img.shields.io/badge/Bitcoin%20accepted-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)](#tip)
 
 ## About
 
