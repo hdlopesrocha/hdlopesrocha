@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import datetime as dt
 import json
 import logging
@@ -15,6 +16,7 @@ from typing import Any, Mapping
 from .config import ConfigError, HeatmapConfig, load_config
 from .dashboard import render_dashboard
 from .github import GitHubFetchError, fetch_contributions
+from .hourly import fetch_hourly_commits
 from .model import (
     ContributionData,
     DataValidationError,
@@ -99,6 +101,8 @@ def _write_step_summary(
         f"- **Range:** {data.start_date.isoformat()} to {data.end_date.isoformat()}",
         f"- **Total contributions:** {data.total}",
         f"- **Peak day:** {data.max_count}",
+        f"- **Hourly commit buckets:** {len(data.hourly_commits)} "
+        f"({sum(bucket.count for bucket in data.hourly_commits)} commits)",
         f"- **Scale:** logarithmic, {config.levels} levels",
         f"- **Output directory:** `{out_dir}`",
         "",
@@ -127,16 +131,22 @@ def _run_update(args: argparse.Namespace) -> int:
         raise ValueError("Date range must not exceed 365 days")
 
     data = fetch_contributions(login, token, from_date, to_date)
+    hourly_commits = fetch_hourly_commits(
+        login, token, from_date, to_date, data.commit_repositories
+    )
+    data = dataclasses.replace(data, hourly_commits=hourly_commits)
     outputs = build_outputs(data, config)
     write_outputs(args.out_dir, outputs)
     logger.info(
-        "Fetched %d contributions for %s (%s to %s, peak %d/day); "
-        "wrote %s to %s",
+        "Fetched %d contributions for %s (%s to %s, peak %d/day) and "
+        "%d commits across %d hourly buckets; wrote %s to %s",
         data.total,
         data.user,
         data.start_date.isoformat(),
         data.end_date.isoformat(),
         data.max_count,
+        sum(bucket.count for bucket in data.hourly_commits),
+        len(data.hourly_commits),
         ", ".join(sorted(outputs)),
         args.out_dir,
     )

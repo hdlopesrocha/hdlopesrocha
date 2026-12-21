@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import datetime as dt
 from typing import Any, Iterable
 
-from heatmap.model import ContributionData, parse_graphql_response
+from heatmap.model import (
+    ContributionData,
+    HourlyCommitBucket,
+    parse_graphql_response,
+)
 
 
 def github_weekday(day: dt.date) -> int:
@@ -32,6 +37,7 @@ def make_graphql_payload(
     start: dt.date = dt.date(2026, 1, 1),
     user: str = "hdlopesrocha",
     categories: dict[str, int] | None = None,
+    repositories: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """Build a GraphQL-shaped contributionsCollection response."""
 
@@ -68,8 +74,14 @@ def make_graphql_payload(
     if categories:
         default_categories.update(categories)
 
+    repo_names = list(repositories) if repositories is not None else [
+        "hdlopesrocha/hdlopesrocha"
+    ]
     collection = {
         **default_categories,
+        "commitContributionsByRepository": [
+            {"repository": {"nameWithOwner": name}} for name in repo_names
+        ],
         "contributionCalendar": {
             "totalContributions": total,
             "weeks": [
@@ -97,11 +109,21 @@ def make_data(
     start: dt.date = dt.date(2026, 1, 1),
     user: str = "hdlopesrocha",
     categories: dict[str, int] | None = None,
+    repositories: Iterable[str] | None = None,
+    hourly_commits: Iterable[HourlyCommitBucket] = (),
 ) -> ContributionData:
     payload = make_graphql_payload(
-        counts, start=start, user=user, categories=categories
+        counts,
+        start=start,
+        user=user,
+        categories=categories,
+        repositories=repositories,
     )
-    return parse_graphql_response(payload, expected_login=user)
+    data = parse_graphql_response(payload, expected_login=user)
+    return dataclasses.replace(
+        data,
+        hourly_commits=tuple(sorted(hourly_commits, key=lambda bucket: bucket.hour)),
+    )
 
 
 def sample_counts(length: int = 365) -> list[int]:

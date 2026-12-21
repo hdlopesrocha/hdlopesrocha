@@ -75,6 +75,7 @@ class GitHubFetchTests(unittest.TestCase):
         self.assertIn("contributionsCollection", body["query"])
         self.assertIn("contributionCalendar", body["query"])
         self.assertIn("totalCommitContributions", body["query"])
+        self.assertIn("commitContributionsByRepository", body["query"])
         self.assertEqual(body["variables"]["login"], "hdlopesrocha")
         self.assertEqual(body["variables"]["from"], "2026-01-01T00:00:00Z")
         self.assertEqual(body["variables"]["to"], "2026-12-31T23:59:59Z")

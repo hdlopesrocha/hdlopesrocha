@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 import re
 import unittest
@@ -5,6 +6,7 @@ from pathlib import Path
 
 from heatmap.config import load_config
 from heatmap.dashboard import _json_for_script, render_dashboard
+from heatmap.model import HourlyCommitBucket
 from tests.helpers import make_data, sample_counts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +40,14 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('data-theme="dark"', self.html)
         self.assertIn("prefers-color-scheme: dark", self.html)
         self.assertIn("contributionCalendar", self.html)
+        self.assertIn('id="hourly-range-control"', self.html)
+        self.assertIn('id="hourly-grid"', self.html)
+        self.assertIn('id="hourly-legend"', self.html)
+        self.assertIn('data-hourly-range="1"', self.html)
+        self.assertIn('data-hourly-range="365"', self.html)
+        self.assertIn("renderHourly", self.html)
+        self.assertIn("hourly_commits", self.html)
+        self.assertIn("24 UTC hours per day", self.html)
         self.assertNotRegex(self.html, r'(?:src|href)\s*=\s*["\']https?://')
         for index in range(self.config.levels):
             self.assertIn(
@@ -45,6 +55,23 @@ class DashboardTests(unittest.TestCase):
                 f"{{ background: var(--hm-l{index}); }}",
                 self.html,
             )
+
+    def test_hourly_payload_is_embedded(self):
+        bucket = HourlyCommitBucket(
+            hour=dt.datetime(2026, 1, 2, 9, tzinfo=dt.timezone.utc), count=3
+        )
+        data = make_data([0, 1, 2], hourly_commits=(bucket,))
+        html = render_dashboard(data, self.config)
+        match = re.search(
+            r'<script id="heatmap-payload" type="application/json">(.*?)</script>',
+            html,
+            re.DOTALL,
+        )
+        payload = json.loads(match.group(1))
+        self.assertEqual(
+            payload["data"]["hourly_commits"],
+            [{"hour": "2026-01-02T09:00:00Z", "count": 3}],
+        )
 
     def test_deterministic_output(self):
         self.assertEqual(self.html, render_dashboard(self.data, self.config))

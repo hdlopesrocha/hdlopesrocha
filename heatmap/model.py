@@ -29,6 +29,9 @@ CATEGORY_GQL_FIELDS: tuple[tuple[str, str], ...] = (
 CATEGORY_KEYS = tuple(key for key, _ in CATEGORY_GQL_FIELDS)
 
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_ISO_UTC_HOUR = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):00:00Z$"
+)
 
 
 class DataValidationError(ValueError):
@@ -52,11 +55,28 @@ class Day:
 
 
 @dataclass(frozen=True)
+class HourlyCommitBucket:
+    """Number of commits authored in one UTC hour."""
+
+    hour: dt.datetime
+    count: int
+
+    def to_dict(self) -> dict[str, Any]:
+        utc = self.hour.astimezone(dt.timezone.utc)
+        return {
+            "hour": utc.strftime("%Y-%m-%dT%H:00:00Z"),
+            "count": self.count,
+        }
+
+
+@dataclass(frozen=True)
 class ContributionData:
     user: str
     days: tuple[Day, ...]
     total: int
     categories: Mapping[str, int]
+    commit_repositories: tuple[str, ...] = ()
+    hourly_commits: tuple[HourlyCommitBucket, ...] = ()
 
     @property
     def start_date(self) -> dt.date:
@@ -81,6 +101,8 @@ class ContributionData:
             "total_contributions": self.total,
             "categories": {key: int(self.categories[key]) for key in CATEGORY_KEYS},
             "days": [day.to_dict() for day in self.days],
+            "commit_repositories": list(self.commit_repositories),
+            "hourly_commits": [bucket.to_dict() for bucket in self.hourly_commits],
         }
 
 
@@ -103,6 +125,18 @@ def _parse_iso_date(value: Any, path: str) -> dt.date:
         return dt.date.fromisoformat(value)
     except ValueError as exc:
         raise DataValidationError(f"{path} is not a valid calendar date") from exc
+
+
+def _parse_utc_hour(value: Any, path: str) -> dt.datetime:
+    if not isinstance(value, str) or not _ISO_UTC_HOUR.match(value):
+        raise DataValidationError(
+            f"{path} must be a UTC hour like 2026-01-01T15:00:00Z"
+        )
+    try:
+        parsed = dt.datetime.strptime(value, "%Y-%m-%dT%H:00:00Z")
+    except ValueError as exc:
+        raise DataValidationError(f"{path} is not a valid UTC hour") from exc
+    return parsed.replace(tzinfo=dt.timezone.utc)
 
 
 def _expected_github_weekday(day: dt.date) -> int:
@@ -257,11 +291,30 @@ def parse_graphql_response(
             collection[field], f"contributionsCollection.{field}"
         )
 
+    raw_repositories = collection.get("commitContributionsByRepository")
+    if not isinstance(raw_repositories, list):
+        raise DataValidationError(
+            "contributionsCollection.commitContributionsByRepository must be a list"
+        )
+    repositories: list[str] = []
+    for index, entry in enumerate(raw_repositories):
+        path = f"contributionsCollection.commitContributionsByRepository[{index}]"
+        if not isinstance(entry, dict):
+            raise DataValidationError(f"{path} must be an object")
+        repository = entry.get("repository")
+        if not isinstance(repository, dict):
+            raise DataValidationError(f"{path}.repository is missing")
+        name = repository.get("nameWithOwner")
+        if not isinstance(name, str) or not name.strip() or "/" not in name:
+            raise DataValidationError(f"{path}.repository.nameWithOwner is invalid")
+        repositories.append(name.strip())
+
     return ContributionData(
         user=login,
         days=sorted_days,
         total=calendar_total,
         categories=categories,
+        commit_repositories=tuple(sorted(set(repositories))),
     )
 
 
@@ -318,9 +371,43 @@ def parse_data_dict(payload: Any) -> ContributionData:
             "range does not match the first and last contribution day dates"
         )
 
+    raw_repositories = payload.get("commit_repositories", [])
+    if not isinstance(raw_repositories, list):
+        raise DataValidationError("commit_repositories must be a list")
+    repositories: list[str] = []
+    for index, value in enumerate(raw_repositories):
+        if not isinstance(value, str) or not value.strip() or "/" not in value:
+            raise DataValidationError(
+                f"commit_repositories[{index}] must be an 'owner/repo' string"
+            )
+        repositories.append(value.strip())
+
+    raw_hourly = payload.get("hourly_commits", [])
+    if not isinstance(raw_hourly, list):
+        raise DataValidationError("hourly_commits must be a list")
+    hourly_commits: list[HourlyCommitBucket] = []
+    seen_hours: set[dt.datetime] = set()
+    for index, raw_bucket in enumerate(raw_hourly):
+        path = f"hourly_commits[{index}]"
+        if not isinstance(raw_bucket, dict):
+            raise DataValidationError(f"{path} must be an object")
+        if set(raw_bucket) != {"hour", "count"}:
+            raise DataValidationError(
+                f"{path} must contain exactly 'hour' and 'count'"
+            )
+        hour = _parse_utc_hour(raw_bucket.get("hour"), f"{path}.hour")
+        count = _require_int(raw_bucket.get("count"), f"{path}.count")
+        if hour in seen_hours:
+            raise DataValidationError(f"Duplicate hourly commit bucket: {hour.isoformat()}")
+        seen_hours.add(hour)
+        hourly_commits.append(HourlyCommitBucket(hour=hour, count=count))
+    hourly_commits.sort(key=lambda bucket: bucket.hour)
+
     return ContributionData(
         user=user,
         days=sorted_days,
         total=total,
         categories=categories,
+        commit_repositories=tuple(sorted(set(repositories))),
+        hourly_commits=tuple(hourly_commits),
     )

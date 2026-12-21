@@ -16,19 +16,27 @@ alongside the SVG using the same data and normalization.
 - **GitHub Actions workflow** (`.github/workflows/update-heatmap.yml`) runs on
   every push to `main`, on manual `workflow_dispatch`, and once a day as an
   optional fallback for contributions made outside this repository.
-- **Fetch**: `python -m heatmap update` makes a single GitHub GraphQL request
-  to `contributionsCollection.contributionCalendar` for the owner of the
-  repository (`github.repository_owner`, i.e. `hdlopesrocha`).
+- **Fetch**: `python -m heatmap update` makes one GitHub GraphQL request to
+  `contributionsCollection` for the owner of the repository
+  (`github.repository_owner`, i.e. `hdlopesrocha`), retrieving the daily
+  `contributionCalendar`, category totals, and the repositories in which the
+  user made commit contributions. It then reads actual commit timestamps from
+  those repositories via the GitHub REST commits API and aggregates them into
+  UTC-hour buckets for the hourly heatmap.
 - **Validate**: the response is validated before anything is written. Missing
   fields, GraphQL errors, duplicate days, non-integer counts, weekday/date
-  mismatches, or totals that do not equal the sum of daily counts abort the
-  run. The previously published `output` branch is left untouched.
+  mismatches, totals that do not equal the sum of daily counts, malformed
+  repositories, or invalid commit timestamps abort the run. The previously
+  published `output` branch is left untouched.
 - **Generate** (deterministic — no timestamps or random IDs):
   - `heatmap.svg` — standalone SVG calendar with month/weekday labels, a
     logarithmic color scale, light/dark `prefers-color-scheme` support,
     `<title>`/`<desc>` accessibility metadata, and per-day `<title>` tooltips.
-  - `data.json` — canonical validated contribution data (schema version 1).
-  - `index.html` — optional single-file interactive dashboard.
+  - `data.json` — canonical validated contribution data (schema version 1),
+    including `commit_repositories` and UTC `hourly_commits` buckets.
+  - `index.html` — optional single-file interactive dashboard with the daily
+    logarithmic calendar and an hourly commit heatmap (24 UTC hour cells per
+    day column, interval selector: 24h/7d/30d/90d/1y).
   - `.nojekyll` — prevents Jekyll processing when GitHub Pages serves the
     output branch.
 - **Publish** (`scripts/publish_output.sh`): creates an orphan `output` branch
@@ -47,12 +55,13 @@ The workflow is triggered by:
    **not** depend on the schedule; you can remove the two `schedule` lines if
    you only want push/manual updates.
 
-Every run executes the unit tests, fetches contributions, generates all
-artifacts in memory, then publishes to `output` atomically via a temporary git
-worktree. The single fetched payload is reused for `heatmap.svg`, `data.json`
-and `index.html`; there is exactly one GraphQL request per run. No stale data
-is cached across runs, and a failed run leaves the last good `output` branch
-published.
+Every run executes the unit tests, fetches contributions and commit
+timestamps, generates all artifacts in memory, then publishes to `output`
+atomically via a temporary git worktree. The fetched payload is reused for
+`heatmap.svg`, `data.json` and `index.html`; there is one GraphQL request plus
+paginated REST commits requests (100 commits per page) for the contributed
+repositories. No stale data is cached across runs, and a failed run leaves the
+last good `output` branch published.
 
 ### Permissions
 
@@ -88,8 +97,12 @@ CONTRIBUTIONS_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN || github.token }}
 ```
 
 - **Default (`github.token`)**: works with no setup and retrieves the public
-  contribution calendar for `hdlopesrocha` via `user(login: "hdlopesrocha")`.
-  It does not see private contributions.
+  contribution calendar and public repository commit timestamps for
+  `hdlopesrocha` via `user(login: "hdlopesrocha")` and public REST commits
+  endpoints. It does not see private contributions or private repositories.
+  The Actions token's rate limit (1,000 requests/hour) is enough for normal
+  pagination; if a user has an unusually large number of repositories/pages,
+  use a PAT for a higher limit.
 - **Private contributions (optional)**: create a personal access token for
   the `hdlopesrocha` account with permission to read the user's contribution
   data. GitHub's GraphQL docs state that private/internal repository
@@ -126,6 +139,34 @@ is estimated or invented.
 > shows per-day total counts (the same values as the SVG) and separate
 > category totals for the full period. It does not fabricate daily category
 > splits.
+
+### Hourly commit heatmap
+
+GitHub's contribution calendar is daily-only, so the hourly heatmap uses a
+separate real data source: commit author timestamps returned by GitHub's REST
+commits API for repositories in
+`contributionsCollection.commitContributionsByRepository` (up to 100
+repositories for the selected year). Commits are filtered by the requested
+author and date range, deduplicated per repository, converted to UTC, and
+counted into one-hour buckets. A repository that is empty (HTTP 409) is
+skipped; authentication, access, rate-limit, malformed-response, and other API
+errors fail the run instead of publishing incomplete data.
+
+- Each dashboard column is one UTC day and contains **24 cells**, one per hour
+  (`00:00`–`23:00` UTC).
+- The hourly interval selector supports **24h (last day), 7d, 30d, 90d, and
+  1y**. Columns stretch to fill the selected interval width responsively with
+  no horizontal scrollbar.
+- Hourly cells count **commits only**, not PRs, issues, or reviews, and are
+  labeled that way in the UI. They use the same configurable color ramp and
+  logarithmic normalization with `c_max` equal to the maximum hourly count in
+  the selected interval.
+- Hovering/focusing hourly cells shows the exact date, UTC hour, and commit
+  count. The daily/linear scale toggle applies to both heatmaps.
+- Private repositories require a `CONTRIBUTIONS_TOKEN` with access to those
+  repositories (classic PAT: `read:user` plus `repo`; fine-grained PAT:
+  access to the repositories with Contents read) so their commits can be
+  listed; otherwise only public commit timestamps are available.
 
 Normalization for a day with count `c` and dataset maximum `c_max`:
 
@@ -200,11 +241,12 @@ Edit `config/heatmap.json`:
 `output/index.html` is a fully self-contained dashboard (no external scripts,
 fonts, or network requests). It supports:
 
-- logarithmic/linear intensity toggle;
+- logarithmic/linear intensity toggle applied to both heatmaps;
 - one year of daily activity rendered responsively to fit the viewport without horizontal scrolling;
-- hover/focus tooltip with exact daily counts and normalized intensity;
+- hourly commit heatmap with 24 UTC hour cells per day column and a 24h/7d/30d/90d/1y interval selector; cells stretch to fit the selected interval without a scrollbar;
+- hover/focus tooltips with exact daily contribution counts and hourly commit counts, plus normalized intensity;
 - Auto/Light/Dark themes;
-- a legend and scale note that update with the visualization;
+- legends and scale notes that update with the visualization;
 - aggregate contribution category totals for the full period.
 
 To make the README link work, enable GitHub Pages once:
@@ -273,7 +315,18 @@ so an API failure cannot leave half-generated artifacts.
 - **Private contributions missing**: confirm the profile setting includes
   private contributions and that `CONTRIBUTIONS_TOKEN` belongs to
   `hdlopesrocha` and can read those repositories. Aggregate private
-  contributions appear under `Restricted` in the dashboard.
+  contributions appear under `Restricted` in the dashboard. Private commits
+  also require token access to the private repositories for the hourly
+  heatmap.
+- **Hourly commit heatmap empty or missing repositories**: check the workflow
+  logs for `Fetched ... commits from ...` lines. If a repository returns 404,
+  the token cannot read it (grant access or use a PAT); empty repositories
+  return 409 and are skipped. `commitContributionsByRepository` lists at most
+  100 repositories for the year; accounts with more commit repositories will
+  have hourly data limited to those returned.
+- **Hourly commits API rate limit**: paginated commits requests can hit the
+  Actions token's 1,000 requests/hour limit on very large accounts. Add a PAT
+  as `CONTRIBUTIONS_TOKEN` for a higher limit, then re-run the workflow.
 - **Dashboard link 404**: enable GitHub Pages from the `output` branch as
   described above.
 - **Tests fail before fetch**: the workflow runs tests first; fix the failing

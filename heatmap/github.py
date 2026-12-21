@@ -35,6 +35,11 @@ query ContributionHeatmap($login: String!, $from: DateTime!, $to: DateTime!) {
       totalPullRequestContributions
       totalPullRequestReviewContributions
       restrictedContributionsCount
+      commitContributionsByRepository(maxRepositories: 100) {
+        repository {
+          nameWithOwner
+        }
+      }
       contributionCalendar {
         totalContributions
         weeks {

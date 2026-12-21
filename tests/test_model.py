@@ -20,7 +20,10 @@ class ModelTests(unittest.TestCase):
             "restrictedContributionsCount": 4,
         }
         payload = make_graphql_payload(
-            [0, 1, 5, 12], user="hdlopesrocha", categories=categories
+            [0, 1, 5, 12],
+            user="hdlopesrocha",
+            categories=categories,
+            repositories=["b/repo", "a/repo", "b/repo"],
         )
         data = parse_graphql_response(payload, expected_login="HDLOPESROCHA")
         self.assertEqual(data.user, "hdlopesrocha")
@@ -34,6 +37,39 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(data.categories["code_reviews"], 1)
         self.assertEqual(data.categories["restricted"], 4)
         self.assertEqual([day.count for day in data.days], [0, 1, 5, 12])
+        self.assertEqual(data.commit_repositories, ("a/repo", "b/repo"))
+        self.assertEqual(data.hourly_commits, ())
+
+    def test_hourly_commits_round_trip(self):
+        import datetime as dt
+
+        from heatmap.model import HourlyCommitBucket
+
+        hourly = (
+            HourlyCommitBucket(
+                hour=dt.datetime(2026, 1, 1, 15, tzinfo=dt.timezone.utc), count=4
+            ),
+            HourlyCommitBucket(
+                hour=dt.datetime(2026, 1, 1, 9, tzinfo=dt.timezone.utc), count=2
+            ),
+        )
+        data = make_data(
+            [0, 2, 7, 1, 0],
+            user="hdlopesrocha",
+            repositories=["hdlopesrocha/hdlopesrocha"],
+            hourly_commits=hourly,
+        )
+        raw = data.to_dict()
+        self.assertEqual(
+            raw["hourly_commits"],
+            [
+                {"hour": "2026-01-01T09:00:00Z", "count": 2},
+                {"hour": "2026-01-01T15:00:00Z", "count": 4},
+            ],
+        )
+        restored = parse_data_dict(copy.deepcopy(raw))
+        self.assertEqual(restored, data)
+        self.assertEqual(restored.commit_repositories, ("hdlopesrocha/hdlopesrocha",))
 
     def test_data_dict_round_trip(self):
         data = make_data([0, 2, 7, 1, 0], user="hdlopesrocha")
@@ -88,6 +124,10 @@ class ModelTests(unittest.TestCase):
         p = mutate(valid); del collection(p)["totalCommitContributions"]; cases.append(("missing category", p))
         p = mutate(valid); collection(p)["totalIssueContributions"] = -2; cases.append(("negative category", p))
         p = mutate(valid); collection(p)["restrictedContributionsCount"] = True; cases.append(("bool category", p))
+        p = mutate(valid); del collection(p)["commitContributionsByRepository"]; cases.append(("missing repositories", p))
+        p = mutate(valid); collection(p)["commitContributionsByRepository"] = None; cases.append(("null repositories", p))
+        p = mutate(valid); collection(p)["commitContributionsByRepository"] = [{}]; cases.append(("missing repository", p))
+        p = mutate(valid); collection(p)["commitContributionsByRepository"][0]["repository"]["nameWithOwner"] = "badname"; cases.append(("invalid repository name", p))
 
         first_day = lambda p: collection(p)["contributionCalendar"]["weeks"][0]["contributionDays"][0]
 
@@ -133,6 +173,19 @@ class ModelTests(unittest.TestCase):
         p = mutate(valid); p["days"][0]["weekday"] = 6; cases.append(("weekday", p))
         p = mutate(valid); p["days"].append(copy.deepcopy(p["days"][0])); cases.append(("duplicate", p))
         p = mutate(valid); p["days"][0]["date"] = "2026-01-01x"; cases.append(("bad date", p))
+        p = mutate(valid); p["hourly_commits"] = "bad"; cases.append(("hourly not list", p))
+        p = mutate(valid); p["hourly_commits"] = [{"hour": "2026-01-01T25:00:00Z", "count": 1}]; cases.append(("bad hour", p))
+        p = mutate(valid); p["hourly_commits"] = [{"hour": "2026-01-01T12:00:00+01:00", "count": 1}]; cases.append(("hour not canonical", p))
+        p = mutate(valid); p["hourly_commits"] = [{"hour": "2026-01-01T12:00:00Z", "count": -1}]; cases.append(("negative hourly count", p))
+        p = mutate(valid); p["hourly_commits"] = [{"hour": "2026-01-01T12:00:00Z", "count": 1, "extra": 2}]; cases.append(("extra hourly key", p))
+        p = mutate(valid)
+        p["hourly_commits"] = [
+            {"hour": "2026-01-01T12:00:00Z", "count": 1},
+            {"hour": "2026-01-01T12:00:00Z", "count": 2},
+        ]
+        cases.append(("duplicate hourly bucket", p))
+        p = mutate(valid); p["commit_repositories"] = ["invalid"]; cases.append(("invalid repository", p))
+        p = mutate(valid); p["commit_repositories"] = "hdlopesrocha/hdlopesrocha"; cases.append(("repository not list", p))
 
         for name, payload in cases:
             with self.subTest(case=name):
