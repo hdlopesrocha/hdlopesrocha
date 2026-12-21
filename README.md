@@ -6,7 +6,7 @@ vulkan · sdf · ray-marching · compute · ai agents · vr · procedural audio
 
 hdlopesrocha@github:~$ open https://hdlopesrocha.github.io/
 
-hdlopesrocha@github:~$ <a href="#tip-with-sats">tip 100 sats</a></code></pre>
+hdlopesrocha@github:~$ <a href="#tip-with-bitcoin">tip bitcoin</a></code></pre>
 
 ## About
 
