@@ -32,6 +32,9 @@ alongside the SVG using the same data and normalization.
   - `heatmap.svg` — standalone SVG calendar with month/weekday labels, a
     logarithmic color scale, light/dark `prefers-color-scheme` support,
     `<title>`/`<desc>` accessibility metadata, and per-day `<title>` tooltips.
+  - `hourly-90d.svg` — standalone SVG of the last 90 days with 24 UTC hour
+    cells per day column, stretched across the compact README width, using
+    the same logarithmic scale and per-cell accessible titles.
   - `data.json` — canonical validated contribution data (schema version 1),
     including `commit_repositories` and UTC `hourly_commits` buckets.
   - `index.html` — optional single-file interactive dashboard with the daily
@@ -41,7 +44,8 @@ alongside the SVG using the same data and normalization.
     output branch.
 - **Publish** (`scripts/publish_output.sh`): creates an orphan `output` branch
   on first use, or commits on top of the existing `output` branch. It writes
-  only the generated artifacts and skips pushing when nothing changed. A push
+  only the generated artifacts (`heatmap.svg`, `hourly-90d.svg`, `data.json`,
+  `index.html`, `.nojekyll`) and skips pushing when nothing changed. A push
   that only updates `output` does not retrigger the workflow because the
   workflow listens for pushes to `main` only.
 
@@ -226,9 +230,11 @@ Edit `config/heatmap.json`:
 
 ## Publishing and GitHub Pages
 
-- The README image URL points to
-  `https://raw.githubusercontent.com/hdlopesrocha/hdlopesrocha/output/heatmap.svg`,
-  matching the `output` branch and `heatmap.svg` filename written by
+- The README image URLs point to
+  `https://raw.githubusercontent.com/hdlopesrocha/hdlopesrocha/output/heatmap.svg`
+  and
+  `https://raw.githubusercontent.com/hdlopesrocha/hdlopesrocha/output/hourly-90d.svg`,
+  matching the `output` branch and filenames written by
   `scripts/publish_output.sh`.
 - GitHub's raw/Camo image caching can delay a refreshed image for a few
   minutes after a successful publish; the underlying branch file updates

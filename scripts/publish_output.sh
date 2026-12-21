@@ -11,7 +11,7 @@ if [ ! -d "$SRC_DIR" ]; then
   exit 1
 fi
 
-for required in heatmap.svg data.json index.html; do
+for required in heatmap.svg hourly-90d.svg data.json index.html; do
   if [ ! -s "$SRC_DIR/$required" ]; then
     echo "error: required artifact '$SRC_DIR/$required' is missing or empty" >&2
     exit 1
@@ -57,6 +57,7 @@ fi
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
 
 cp "$SRC_DIR/heatmap.svg" .
+cp "$SRC_DIR/hourly-90d.svg" .
 cp "$SRC_DIR/data.json" .
 cp "$SRC_DIR/index.html" .
 if [ -f "$SRC_DIR/.nojekyll" ]; then

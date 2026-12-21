@@ -47,15 +47,29 @@ class CliTests(unittest.TestCase):
             ]
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(cli.main(args), 0)
-            for name in ("heatmap.svg", "data.json", "index.html", ".nojekyll"):
+            for name in (
+                "heatmap.svg",
+                "hourly-90d.svg",
+                "data.json",
+                "index.html",
+                ".nojekyll",
+            ):
                 self.assertTrue((out_dir / name).is_file(), name)
-            first = {name: (out_dir / name).read_bytes() for name in ("heatmap.svg", "data.json", "index.html")}
+            first = {
+                name: (out_dir / name).read_bytes()
+                for name in ("heatmap.svg", "hourly-90d.svg", "data.json", "index.html")
+            }
             self.assertEqual(parse_data_dict(json.loads(first["data.json"])), data)
             self.assertIn(b"<svg", first["heatmap.svg"])
+            self.assertIn(b"<svg", first["hourly-90d.svg"])
+            self.assertIn(b"hourly github commit heatmap", first["hourly-90d.svg"].lower())
 
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(cli.main(args), 0)
-            second = {name: (out_dir / name).read_bytes() for name in ("heatmap.svg", "data.json", "index.html")}
+            second = {
+                name: (out_dir / name).read_bytes()
+                for name in ("heatmap.svg", "hourly-90d.svg", "data.json", "index.html")
+            }
             self.assertEqual(first, second)
 
     def test_render_rejects_invalid_data_without_writing(self):
@@ -207,7 +221,13 @@ class CliTests(unittest.TestCase):
                 hourly_captured["repositories"],
                 ("hdlopesrocha/hdlopesrocha", "hdlopesrocha/other"),
             )
-            for name in ("heatmap.svg", "data.json", "index.html", ".nojekyll"):
+            for name in (
+                "heatmap.svg",
+                "hourly-90d.svg",
+                "data.json",
+                "index.html",
+                ".nojekyll",
+            ):
                 self.assertTrue((out_dir / name).is_file(), name)
             stored = parse_data_dict(json.loads((out_dir / "data.json").read_text()))
             self.assertEqual(stored, __import__("dataclasses").replace(data, hourly_commits=hourly))

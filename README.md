@@ -20,7 +20,9 @@ I like low-level rendering as much as I like shipping a clean web UI, and I tend
 
 ![Logarithmic GitHub contribution heatmap](https://raw.githubusercontent.com/hdlopesrocha/hdlopesrocha/output/heatmap.svg)
 
-*Logarithmic intensity scale · regenerated automatically on every push · [interactive dashboard](https://hdlopesrocha.github.io/hdlopesrocha/) · [implementation prompt](docs/IMPLEMENTATION_PROMPT.md)*
+![Hourly GitHub commit heatmap for the last 90 days](https://raw.githubusercontent.com/hdlopesrocha/hdlopesrocha/output/hourly-90d.svg)
+
+*Logarithmic intensity scale · hourly commits in UTC (last 90 days) · regenerated automatically on every push · [interactive dashboard](https://hdlopesrocha.github.io/hdlopesrocha/) · [implementation prompt](docs/IMPLEMENTATION_PROMPT.md)*
 
 ## Focus
 

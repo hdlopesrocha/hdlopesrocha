@@ -17,6 +17,7 @@ from .config import ConfigError, HeatmapConfig, load_config
 from .dashboard import render_dashboard
 from .github import GitHubFetchError, fetch_contributions
 from .hourly import fetch_hourly_commits
+from .hourly_svg import render_hourly_svg
 from .model import (
     ContributionData,
     DataValidationError,
@@ -47,6 +48,7 @@ def build_outputs(data: ContributionData, config: HeatmapConfig) -> dict[str, st
     data_json = json.dumps(data.to_dict(), ensure_ascii=False, indent=2) + "\n"
     return {
         "heatmap.svg": render_svg(data, config),
+        "hourly-90d.svg": render_hourly_svg(data, config, days=90),
         "data.json": data_json,
         "index.html": render_dashboard(data, config),
         ".nojekyll": "",
