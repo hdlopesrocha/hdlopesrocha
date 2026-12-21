@@ -1,12 +1,14 @@
-<pre><code>hdlopesrocha@github:~$ whoami
+```console
+hdlopesrocha@github:~$ whoami
 Henrique Duarte Lopes Rocha — Telecommunications & Informatics Engineer
 
 hdlopesrocha@github:~$ cat focus.txt
 vulkan · sdf · ray-marching · compute · ai agents · vr · procedural audio
 
 hdlopesrocha@github:~$ open https://hdlopesrocha.github.io/
+```
 
-hdlopesrocha@github:~$ <a href="#tip-with-bitcoin">tip bitcoin</a></code></pre>
+[![Bitcoin accepted](https://img.shields.io/badge/Bitcoin%20accepted-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)](#tip)
 
 ## About
 
@@ -34,13 +36,15 @@ I like low-level rendering as much as I like shipping a clean web UI, and I tend
 | **Web & creative code** | Vue 3, TypeScript, Three.js, WebGL2, Web Audio, Canvas, WebRTC, Nostr, Lightning |
 | **Hardware** | ESP32, LoRa, relay control, calendars, sensor and data pipelines |
 
-## Tip with Sats
+## Tip
+
+### Lightning (LN)
 
 If you find my work useful, you can tip **100 sats** over Lightning: [generate a 100 sat invoice](https://hdlopesrocha.github.io/?sats=100#donate)
 
 Lightning address: `hdlrocha@walletofsatoshi.com`
 
-## Tip with Bitcoin
+### Bitcoin
 
 Bitcoin (Silent Payments / BIP-352):
 
