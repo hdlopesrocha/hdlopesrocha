@@ -39,3 +39,13 @@ I like low-level rendering as much as I like shipping a clean web UI, and I tend
 If you find my work useful, you can tip **100 sats** over Lightning: [generate a 100 sat invoice](https://hdlopesrocha.github.io/?sats=100#donate)
 
 Lightning address: `hdlrocha@walletofsatoshi.com`
+
+## Tip with Bitcoin
+
+Bitcoin (Silent Payments / BIP-352):
+
+![Styled QR code for Bitcoin Silent Payments donation](assets/bitcoin-donation-qr.svg)
+
+```text
+sp1qqdtw0c2d78vcq5fa4vdsnenyv8gcez7vk8kgnpwgq3ppsdzmave5sq3yzl84p3plekwdd2c6a72qf87ljh0upvptlglaen37pqx6f2v8wvhssn3j
+```
