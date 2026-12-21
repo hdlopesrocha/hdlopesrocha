@@ -36,12 +36,6 @@ I like low-level rendering as much as I like shipping a clean web UI, and I tend
 
 ## Tip with Sats
 
-If you find my work useful, you can tip **100 sats** over Lightning:
-
-```text
-lnbc1u1p4jj5mrpp5p5t06ljsfdfzatrz86mk0mksfd98d3v4x4f3wler3sjem6xtqv6ssp5q6g9fsqr5amt5yy9fs6kqy3drms30dpmyr3vcmz6u445yqlqrshqxq9z0rgqnp4qvyndeaqzman7h898jxm98dzkm0mlrsx36s93smrur7h0azyyuxc5rzjqwghf7zxvfkxq5a6sr65g0gdkv768p83mhsnt0msszapamzx2qvuxqqqqrt49lmtcqqqqqqqqqqq86qq9qrzjq0uvs9479uymy9fs95c4uaansw3syu5ajn6s55pup2lr2s5mwwu4hapyqr6zgqqqq8hxk2qqae4jsqyugqcqzpudpv2askcmr9wssx7e3q2dshgmmndp5n5grgv3k8ymmrdpss9qyyssqvh3e4st82dscuvl6uqnkgxmxaf3vd5sk7s0tnew9cr8luaqzx3sj9nj5zzn6pcygkf0hs4prapyxn09f7uuf72f2c79gazken886s6cpgw8ky7
-```
+If you find my work useful, you can tip **100 sats** over Lightning: [generate a 100 sat invoice](https://hdlopesrocha.github.io/?sats=100#donate)
 
 Lightning address: `hdlrocha@walletofsatoshi.com`
-
-*Invoices expire — if the invoice above has expired, use the Lightning address or [generate a fresh invoice](https://hdlopesrocha.github.io/#donate).*
