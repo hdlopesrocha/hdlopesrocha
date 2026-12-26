@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="793" height="145" viewBox="0 0 793 145" role="img" aria-labelledby="heatmap-title" aria-describedby="heatmap-desc">
 <title id="heatmap-title">Logarithmic GitHub contribution heatmap for hdlopesrocha</title>
-<desc id="heatmap-desc">Daily contribution counts from 2025-12-26 to 2026-12-25 for hdlopesrocha. Total contributions: 4423; peak day: 165. Color intensity uses logarithmic normalization I(c) = log(1 + c) / log(1 + c_max) mapped to 5 levels.</desc>
+<desc id="heatmap-desc">Daily contribution counts from 2025-12-27 to 2026-12-26 for hdlopesrocha. Total contributions: 4423; peak day: 165. Color intensity uses logarithmic normalization I(c) = log(1 + c) / log(1 + c_max) mapped to 5 levels.</desc>
 <style>
 :root { color-scheme: light dark; }
 .bg { fill: #ffffff; }
@@ -45,7 +45,6 @@
 <text class="weekday-label" x="28" y="97.5" fill="#57606a" text-anchor="end" dominant-baseline="central">Fri</text>
 </g>
 <g id="day-cells">
-<rect class="cell l1" x="34" y="92" width="11" height="11" rx="2" fill="#9be9a8" data-date="2025-12-26" data-count="2" data-level="1"><title>2025-12-26: 2 contributions</title></rect>
 <rect class="cell l0" x="34" y="106" width="11" height="11" rx="2" fill="#ebedf0" data-date="2025-12-27" data-count="0" data-level="0"><title>2025-12-27: 0 contributions</title></rect>
 <rect class="cell l1" x="48" y="22" width="11" height="11" rx="2" fill="#9be9a8" data-date="2025-12-28" data-count="2" data-level="1"><title>2025-12-28: 2 contributions</title></rect>
 <rect class="cell l2" x="48" y="36" width="11" height="11" rx="2" fill="#40c463" data-date="2025-12-29" data-count="5" data-level="2"><title>2025-12-29: 5 contributions</title></rect>
@@ -409,7 +408,8 @@
 <rect class="cell l4" x="762" y="50" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-22" data-count="62" data-level="4"><title>2026-12-22: 62 contributions</title></rect>
 <rect class="cell l4" x="762" y="64" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-23" data-count="97" data-level="4"><title>2026-12-23: 97 contributions</title></rect>
 <rect class="cell l3" x="762" y="78" width="11" height="11" rx="2" fill="#30a14e" data-date="2026-12-24" data-count="15" data-level="3"><title>2026-12-24: 15 contributions</title></rect>
-<rect class="cell l0" x="762" y="92" width="11" height="11" rx="2" fill="#ebedf0" data-date="2026-12-25" data-count="0" data-level="0"><title>2026-12-25: 0 contributions</title></rect>
+<rect class="cell l1" x="762" y="92" width="11" height="11" rx="2" fill="#9be9a8" data-date="2026-12-25" data-count="2" data-level="1"><title>2026-12-25: 2 contributions</title></rect>
+<rect class="cell l0" x="762" y="106" width="11" height="11" rx="2" fill="#ebedf0" data-date="2026-12-26" data-count="0" data-level="0"><title>2026-12-26: 0 contributions</title></rect>
 </g>
 <g id="legend">
 <title>Legend: fewer to more contributions on a logarithmic scale</title>
