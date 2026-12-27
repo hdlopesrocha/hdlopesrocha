@@ -53,3 +53,13 @@ Bitcoin (Silent Payments / BIP-352):
 ```text
 sp1qqdtw0c2d78vcq5fa4vdsnenyv8gcez7vk8kgnpwgq3ppsdzmave5sq3yzl84p3plekwdd2c6a72qf87ljh0upvptlglaen37pqx6f2v8wvhssn3j
 ```
+
+## Thanks
+
+To the three donors who contributed anonymously: from the deepest part of my heart, a great thank you. I will accumulate the donations to buy a new computer so I can push AI to the limits of reality and imagination. Feel free to leave a message when donating.
+
+### Donators
+
+- Anonymous — 65,536 sats (~31 €), Dec 13
+- Anonymous — 8,192 sats (~4 €), Dec 15
+- Anonymous — 16,384 sats (~8 €), Dec 24
