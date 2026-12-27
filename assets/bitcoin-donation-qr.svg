@@ -25,5 +25,5 @@
   </g>
   <circle cx="320" cy="320" r="48" fill="#ffffff"/>
   <circle cx="320" cy="320" r="38" fill="url(#coin)" stroke="#ffffff" stroke-width="4"/>
-  <text x="320" y="321" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="54" font-weight="700" fill="#ffffff">₿</text>
+  <path transform="translate(302.99 339.36) scale(0.054 -0.054)" fill="#ffffff" d="M193 -98V0H90V714H193V815H260V714H262Q297 714 326 711V815H393V700Q457 684 489.5 644.0Q522 604 522 533Q522 472 500.0 430.0Q478 388 437 379V374Q466 367 489.0 349.0Q512 331 526.0 297.0Q540 263 540 207Q540 131 501.0 80.5Q462 30 393 11V-98H326V0Q317 0 307 0H260V-98ZM279 431Q329 431 348.0 452.0Q367 473 367 513Q367 554 344.0 572.0Q321 590 271 590H241V431ZM241 311V125H290Q342 125 362.5 151.5Q383 178 383 222Q383 262 362.0 286.5Q341 311 285 311Z"/>
 </svg>

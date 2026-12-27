@@ -1,4 +1,4 @@
-[![Donate](https://img.shields.io/badge/Donate-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)](#tip)
+[![Donate](assets/bitcoin-donate-badge.svg)](#tip)
 
 ```console
 hdlopesrocha@github:~$ whoami
