@@ -1,4 +1,4 @@
-[![Donate](assets/bitcoin-donate-badge.svg)](#tip)
+[![Donate](assets/bitcoin-donate-badge.svg)](#tip) [![RSS feed](assets/rss-badge.svg)](https://hdlopesrocha.github.io/feed.xml) [![English](assets/lang-en-badge.svg)](README.md) [![Português](assets/lang-pt-badge.svg)](README.pt.md) [![Français](assets/lang-fr-badge.svg)](README.fr.md)
 
 ```console
 hdlopesrocha@github:~$ whoami
