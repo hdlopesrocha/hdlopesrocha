@@ -1,4 +1,4 @@
-[![Doar](assets/bitcoin-donate-badge.svg)](#donativos) [![Feed RSS](assets/rss-badge.svg)](https://hdlopesrocha.github.io/feed.xml) [![English](assets/lang-en-badge.svg)](README.md) [![Português](assets/lang-pt-badge.svg)](README.pt.md) [![Français](assets/lang-fr-badge.svg)](README.fr.md)
+[![Doar](assets/bitcoin-donate-badge.svg)](#donativos) [![Feed RSS](assets/rss-badge.svg)](https://hdlopesrocha.github.io/feed.pt.xml) [![English](assets/lang-en-badge.svg)](README.md) [![Português](assets/lang-pt-badge.svg)](README.pt.md) [![Français](assets/lang-fr-badge.svg)](README.fr.md)
 
 ```console
 hdlopesrocha@github:~$ whoami
