@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="793" height="145" viewBox="0 0 793 145" role="img" aria-labelledby="heatmap-title" aria-describedby="heatmap-desc">
 <title id="heatmap-title">Logarithmic GitHub contribution heatmap for hdlopesrocha</title>
-<desc id="heatmap-desc">Daily contribution counts from 2025-12-31 to 2026-12-30 for hdlopesrocha. Total contributions: 4957; peak day: 199. Color intensity uses logarithmic normalization I(c) = log(1 + c) / log(1 + c_max) mapped to 5 levels.</desc>
+<desc id="heatmap-desc">Daily contribution counts from 2026-01-01 to 2026-12-31 for hdlopesrocha. Total contributions: 5105; peak day: 199. Color intensity uses logarithmic normalization I(c) = log(1 + c) / log(1 + c_max) mapped to 5 levels.</desc>
 <style>
 :root { color-scheme: light dark; }
 .bg { fill: #ffffff; }
@@ -25,7 +25,7 @@
 </style>
 <rect class="bg" x="0" y="0" width="793" height="145" rx="6" fill="#ffffff"/>
 <g id="month-labels">
-<text class="month-label" x="34" y="14" fill="#57606a">Dec</text>
+<text class="month-label" x="34" y="14" fill="#57606a">Jan</text>
 <text class="month-label" x="104" y="14" fill="#57606a">Feb</text>
 <text class="month-label" x="160" y="14" fill="#57606a">Mar</text>
 <text class="month-label" x="230" y="14" fill="#57606a">Apr</text>
@@ -44,7 +44,6 @@
 <text class="weekday-label" x="28" y="97.5" fill="#57606a" text-anchor="end" dominant-baseline="central">Fri</text>
 </g>
 <g id="day-cells">
-<rect class="cell l2" x="34" y="64" width="11" height="11" rx="2" fill="#40c463" data-date="2025-12-31" data-count="3" data-level="2"><title>2025-12-31: 3 contributions</title></rect>
 <rect class="cell l2" x="34" y="78" width="11" height="11" rx="2" fill="#40c463" data-date="2026-01-01" data-count="12" data-level="2"><title>2026-01-01: 12 contributions</title></rect>
 <rect class="cell l0" x="34" y="92" width="11" height="11" rx="2" fill="#ebedf0" data-date="2026-01-02" data-count="0" data-level="0"><title>2026-01-02: 0 contributions</title></rect>
 <rect class="cell l0" x="34" y="106" width="11" height="11" rx="2" fill="#ebedf0" data-date="2026-01-03" data-count="0" data-level="0"><title>2026-01-03: 0 contributions</title></rect>
@@ -408,7 +407,8 @@
 <rect class="cell l4" x="762" y="22" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-27" data-count="101" data-level="4"><title>2026-12-27: 101 contributions</title></rect>
 <rect class="cell l4" x="762" y="36" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-28" data-count="121" data-level="4"><title>2026-12-28: 121 contributions</title></rect>
 <rect class="cell l4" x="762" y="50" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-29" data-count="199" data-level="4"><title>2026-12-29: 199 contributions</title></rect>
-<rect class="cell l4" x="762" y="64" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-30" data-count="56" data-level="4"><title>2026-12-30: 56 contributions</title></rect>
+<rect class="cell l4" x="762" y="64" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-30" data-count="131" data-level="4"><title>2026-12-30: 131 contributions</title></rect>
+<rect class="cell l4" x="762" y="78" width="11" height="11" rx="2" fill="#216e39" data-date="2026-12-31" data-count="76" data-level="4"><title>2026-12-31: 76 contributions</title></rect>
 </g>
 <g id="legend">
 <title>Legend: fewer to more contributions on a logarithmic scale</title>
